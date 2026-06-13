@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NaviSight | Accessible Live Map & Guidance Dashboard</title>
+  <meta name="description" content="Ambient audio mapping and spatial assistance dashboard styled like Google Maps for low-vision and visually impaired navigation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700;800&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <!-- Accessible skip to content link -->
+  <a href="#main-content" class="skip-link">Skip to Main Content</a>
+
+  <!-- Header Section -->
+  <header class="app-header" role="banner">
+    <div class="brand">
+      <span class="logo-icon" aria-hidden="true">[•]</span>
+      <h1>NaviSight</h1>
+    </div>
+    <div class="header-actions">
+      <button id="voiceListenBtn" class="btn-toggle-large" aria-pressed="false" aria-label="Toggle Voice Control Commands">
+        VOICE COMMANDS: OFF
+      </button>
+      <div class="status-panel" aria-label="System Status">
+        <span class="status-dot pulsing" aria-hidden="true"></span>
+        <span class="status-text">Status: Connected to Audio Spatializer</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Grid -->
+  <main id="main-content" class="dashboard-grid" role="main">
+    
+    <!-- Row 1: The Ambient Audio Map (Visual Sonar) -->
+    <section class="grid-card sonar-section" aria-labelledby="sonar-heading">
+      <div class="card-header">
+        <h2 id="sonar-heading">1. Live Ambient Map</h2>
+        <div class="header-badges">
+          <span class="badge" id="sweep-status-badge">SCANNING ACTIVE</span>
+        </div>
+      </div>
+      
+      <!-- Voice Command HUD Overlay -->
+      <div class="voice-hud-row" id="voiceHudRow" role="log" aria-label="Voice command transcript panel">
+        <span class="hud-label">VOICE INPUT:</span>
+        <span id="voiceStatusText" class="hud-status">STANDBY</span>
+        <span class="hud-divider">|</span>
+        <span class="hud-label">LAST TRANSCRIBED:</span>
+        <span id="voiceTranscriptText" class="transcript-highlight">"NONE"</span>
+      </div>
+      
+      <div class="canvas-container">
+        <!-- Interactive Map Canvas -->
+        <canvas id="sonarCanvas" width="600" height="500" tabindex="0" role="img" aria-label="Interactive 2D Street Map. Shows roads, parks, a river, and landmark pins. A blue dot represents your GPS position. A scanning beam checks for nearby items. Press Enter or Space to pause scanning. Click or press arrow keys to trigger spatial pings."></canvas>
+        
+        <!-- Live Map HUD Overlay for visual feedback -->
+        <div class="radar-hud" aria-hidden="true">
+          <div class="hud-item hud-top-left">GPS ACCURACY: 3m</div>
+          <div class="hud-item hud-top-right">HEADING: N 00°</div>
+          <div class="hud-item hud-bottom-left">ZOOM: AUTO</div>
+          <div class="hud-item hud-bottom-right">PINS: 3</div>
+        </div>
+      </div>
+
+      <!-- Quick Audio Map Control Strip -->
+      <div class="map-controls">
+        <button id="toggleSoundBtn" class="btn btn-primary" aria-pressed="false">
+          <span class="btn-text">Simulate Ambient Sound</span>
+          <span class="btn-indicator" aria-hidden="true">[ OFF ]</span>
+        </button>
+        <button id="pulseBtn" class="btn btn-secondary">
+          Trigger GPS Scan Ping
+        </button>
+        <button id="resetScannerBtn" class="btn btn-secondary">
+          Reset Map
+        </button>
+      </div>
+    </section>
+
+    <!-- Row 2: Right side panels - split into Navigation and Control Deck -->
+    <div class="side-column">
+      
+      <!-- Navigation Input & Nearby Beacons -->
+      <section class="grid-card navigation-section" aria-labelledby="nav-heading">
+        <div class="card-header">
+          <h2 id="nav-heading">2. Spatial Guidance</h2>
+        </div>
+        
+        <div class="nav-form">
+          <div class="input-group">
+            <label for="destInput">Set Destination Address / Landmark</label>
+            <div class="input-wrapper">
+              <input type="text" id="destInput" placeholder="e.g. Metro Station, Central Park..." autocomplete="off">
+              <button id="clearDestBtn" class="clear-btn" aria-label="Clear Destination">×</button>
+            </div>
+          </div>
+          <button id="guidanceBtn" class="btn btn-primary btn-block">
+            Start Audio Guidance
+          </button>
+        </div>
+
+        <div class="beacon-list-container">
+          <h3>Nearby Audio Beacons (Select for Spatial Audio Lock)</h3>
+          <div class="beacon-grid" role="listbox" aria-label="Nearby Beacons">
+            <button class="beacon-item" role="option" aria-selected="false" data-angle="0" data-distance="12" data-name="Cafe">
+              <span class="beacon-info">
+                <span class="beacon-name">Cafe</span>
+                <span class="beacon-location">12 o'clock (Ahead)</span>
+              </span>
+              <span class="beacon-dist">12m</span>
+            </button>
+            
+            <button class="beacon-item" role="option" aria-selected="false" data-angle="90" data-distance="5" data-name="Crosswalk">
+              <span class="beacon-info">
+                <span class="beacon-name">Crosswalk</span>
+                <span class="beacon-location">3 o'clock (Right)</span>
+              </span>
+              <span class="beacon-dist">5m</span>
+            </button>
+            
+            <button class="beacon-item" role="option" aria-selected="false" data-angle="270" data-distance="28" data-name="Metro Station">
+              <span class="beacon-info">
+                <span class="beacon-name">Metro Station</span>
+                <span class="beacon-location">9 o'clock (Left)</span>
+              </span>
+              <span class="beacon-dist">28m</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Accessibility Control Deck -->
+      <section class="grid-card control-deck" aria-labelledby="control-heading">
+        <div class="card-header">
+          <h2 id="control-heading">3. Tactile Control Deck</h2>
+        </div>
+
+        <div class="control-rows">
+          <!-- Control Row 1: Audio Frequency -->
+          <div class="control-row">
+            <div class="control-label-area">
+              <span class="control-title">Audio Frequency</span>
+              <span class="control-desc" id="freq-desc">Frequency of the radar sonar pings</span>
+            </div>
+            <div class="tactile-controller">
+              <button id="freqDecBtn" class="control-btn" aria-label="Decrease Audio Frequency">-</button>
+              <div class="control-value" id="freqVal" aria-live="polite" aria-describedby="freq-desc">550 Hz</div>
+              <button id="freqIncBtn" class="control-btn" aria-label="Increase Audio Frequency">+</button>
+            </div>
+          </div>
+
+          <!-- Control Row 2: Speech Rate -->
+          <div class="control-row">
+            <div class="control-label-area">
+              <span class="control-title">Speech Rate</span>
+              <span class="control-desc" id="speech-desc">Words per minute of navigation instructions</span>
+            </div>
+            <div class="tactile-controller">
+              <button id="speechDecBtn" class="control-btn" aria-label="Decrease Speech Rate">-</button>
+              <div class="control-value" id="speechVal" aria-live="polite" aria-describedby="speech-desc">1.2x</div>
+              <button id="speechIncBtn" class="control-btn" aria-label="Increase Speech Rate">+</button>
+            </div>
+          </div>
+
+          <!-- Control Row 3: Haptic Sync -->
+          <div class="control-row">
+            <div class="control-label-area">
+              <span class="control-title">Haptic Sync</span>
+              <span class="control-desc" id="haptic-desc">Simulated high-contrast visual vibrations</span>
+            </div>
+            <button id="hapticToggleBtn" class="btn-toggle-large" aria-pressed="true" aria-describedby="haptic-desc">
+              HAPTICS: ENABLED
+            </button>
+          </div>
+
+          <!-- Control Row 4: Speech Engine -->
+          <div class="control-row">
+            <div class="control-label-area">
+              <span class="control-title">Speech Engine</span>
+              <span class="control-desc" id="engine-desc">Toggle native browser vs Google Cloud STT API</span>
+            </div>
+            <button id="engineToggleBtn" class="btn-toggle-large" aria-pressed="true" aria-describedby="engine-desc">
+              ENGINE: GOOGLE CLOUD
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Screen Reader Announcements (Polite & Assertive) -->
+  <div class="sr-only" id="sr-announcements" aria-live="polite" aria-atomic="true"></div>
+  <div class="sr-only" id="sr-alerts" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Footer Quick Help / Key Legend -->
+  <footer class="app-footer" role="contentinfo">
+    <div class="footer-title">KEYBOARD SHORTCUTS REFERENCE</div>
+    <ul class="keyboard-legend">
+      <li><kbd>Space</kbd> Pause/Resume Map Scanning</li>
+      <li><kbd>M</kbd> Mute/Unmute Ambient Audio</li>
+      <li><kbd>P</kbd> Trigger GPS Scan Ping</li>
+      <li><kbd>G</kbd> Focus Destination Field</li>
+      <li><kbd>V</kbd> Toggle Voice Listening Mode</li>
+      <li><kbd>1</kbd>, <kbd>2</kbd>, <kbd>3</kbd> Focus Beacons</li>
+      <li><kbd>Esc</kbd> Clear Destination</li>
+    </ul>
+    <div class="credits">NaviSight System v2.0 • Live Map Mode Active</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
